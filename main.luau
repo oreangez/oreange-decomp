@@ -207,8 +207,11 @@ local function extractSoundAssetId(url)
     return string.match(url, "rbxassetid://(%d+)") or string.match(url, "(%d+)%s*$")
 end
 
-local function soundFileName(assetId)
-    return assetId .. ".mp3"
+local function soundFileName(entry)
+    if type(entry) == "table" then
+        return entry.fileName or (tostring(entry.id) .. ".mp3")
+    end
+    return tostring(entry) .. ".mp3"
 end
 
 local function downloadSound(assetId)
@@ -483,7 +486,7 @@ local function assetsMissing(meshes, images, meshDir, texDir, sounds, anims, sou
     end
     if sounds and soundDir then
         for _, e in sounds do
-            if not isfile(soundDir .. "/" .. soundFileName(e.id)) then return true end
+            if not isfile(soundDir .. "/" .. soundFileName(e)) then return true end
         end
     end
     if anims and animDir then
@@ -513,7 +516,7 @@ local function buildExistingPatches(meshes, images, meshDir, texDir, sounds, ani
     end
     if sounds and soundDir then
         for _, e in sounds do
-            local patchUrl = "rbxasset://sounds/" .. soundFileName(e.id)
+            local patchUrl = "rbxasset://sounds/" .. soundFileName(e)
             for _, inst in e.instances do
                 table.insert(patches, { instance = inst, prop = "SoundId", customURL = patchUrl })
             end
@@ -544,7 +547,7 @@ local function exportSounds(entries, dir, state, updateUI)
             rep.reason = rep.reason or reason or "unknown"
             return
         end
-        local name = soundFileName(entry.id)
+        local name = soundFileName(entry)
         if not made then made = true; mkFolder(dir) end
         local okW, werr = pcall(writefile, dir .. "/" .. name, body)
         if not okW then
@@ -954,7 +957,7 @@ local function collect(isPlace, root, vals, onProgress)
                 if assetId then
                     local entry = soundKey[assetId]
                     if not entry then
-                        entry = { id = assetId, url = url, instances = {} }
+                        entry = { id = assetId, url = url, instances = {}, name = inst.Name or "sound" }
                         soundKey[assetId] = entry
                         sounds[#sounds+1] = entry
                     end
@@ -1006,6 +1009,18 @@ local function collect(isPlace, root, vals, onProgress)
         local ok, list = pcall(getnilinstances)
         if ok and type(list) == "table" then
             for _, inst in list do if typeof(inst) == "Instance" then walk(inst) end end
+        end
+    end
+    if wantSounds and #sounds > 0 then
+        local used = {}
+        for _, e in sounds do
+            local base = sanitize(e.name or "sound")
+            local name = base
+            if used[name] then
+                name = base .. "_" .. tostring(e.id)
+            end
+            used[name] = true
+            e.fileName = name .. ".mp3"
         end
     end
     return meshes, images, sounds, anims
