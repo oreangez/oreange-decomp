@@ -1,4 +1,4 @@
---Usage of AI is prohibited using this script. 
+--Usage of AI is prohibited using this script.
 --If you fork/update this script, please make sure to credit me!
 --Found bugs? contact @oreangez on discord
 
@@ -13,7 +13,7 @@ local OPTIONS = {
     FilePath = "string", IgnoreArchivable = "boolean", SavePlayerCharacters = "boolean",
     SavePlayers = "boolean", DisableCompression = "boolean", SaveNonCreatable = "boolean",
     SaveNilInstances = "boolean", CopyToClipboard = "boolean", IgnoreList = "table",
-    ShowStatus = "boolean", SafeMode = "boolean", SaveMeshes = "boolean", 
+    ShowStatus = "boolean", SafeMode = "boolean", SaveMeshes = "boolean",
     SaveImages = "boolean", DisableLogs = "boolean", TextureQuality = "number",
     SaveSounds = "boolean", SaveAnimations = "boolean", SaveAnimationsAsFiles = "boolean"
 }
@@ -24,12 +24,24 @@ local SaveInstanceOptions = {}
 function SaveInstanceOptions.new()
     local obj = {}
     local v = {
-        FilePath = "", IgnoreArchivable = true, SavePlayerCharacters = true,
-        SavePlayers = true, DisableCompression = false, SaveNonCreatable = true, 
-        SaveNilInstances = true, CopyToClipboard = false, IgnoreList = {}, 
-        ShowStatus = true, SafeMode = false, SaveMeshes = true, 
-        SaveImages = true, DisableLogs = false, TextureQuality = 1,
-        SaveSounds = true, SaveAnimations = true, SaveAnimationsAsFiles = false
+        FilePath = "",
+        IgnoreArchivable = true,
+        SavePlayerCharacters = false,
+        SavePlayers = false,
+        DisableCompression = false,
+        SaveNonCreatable = false,
+        SaveNilInstances = false,
+        CopyToClipboard = false,
+        IgnoreList = {},
+        ShowStatus = true,
+        SafeMode = false,
+        SaveMeshes = true,
+        SaveImages = true,
+        DisableLogs = false,
+        TextureQuality = 1,
+        SaveSounds = true,
+        SaveAnimations = true,
+        SaveAnimationsAsFiles = false
     }
     optValues[obj] = v
     setmetatable(obj, {
@@ -60,12 +72,12 @@ end
 local ALIASES = {
     filepath="FilePath", filename="FilePath", ignorearchivable="IgnoreArchivable",
     saveplayercharacters="SavePlayerCharacters", savecharacters="SavePlayerCharacters", saveplayers="SavePlayers",
-    isolateplayers="SavePlayers", disablecompression="DisableCompression", savenoncreatable="SaveNonCreatable", 
-    savenotcreatable="SaveNonCreatable", savenilinstances="SaveNilInstances", nilinstances="SaveNilInstances", 
-    copytoclipboard="CopyToClipboard", clipboard="CopyToClipboard", ignorelist="IgnoreList", 
-    instancesblacklist="IgnoreList", showstatus="ShowStatus", showprogress="ShowStatus", safemode="SafeMode", 
-    savemeshes="SaveMeshes", meshes="SaveMeshes", exportmeshes="SaveMeshes", saveimages="SaveImages", 
-    images="SaveImages", exportimages="SaveImages", disablelogs="DisableLogs", silent="DisableLogs", 
+    isolateplayers="SavePlayers", disablecompression="DisableCompression", savenoncreatable="SaveNonCreatable",
+    savenotcreatable="SaveNonCreatable", savenilinstances="SaveNilInstances", nilinstances="SaveNilInstances",
+    copytoclipboard="CopyToClipboard", clipboard="CopyToClipboard", ignorelist="IgnoreList",
+    instancesblacklist="IgnoreList", showstatus="ShowStatus", showprogress="ShowStatus", safemode="SafeMode",
+    savemeshes="SaveMeshes", meshes="SaveMeshes", exportmeshes="SaveMeshes", saveimages="SaveImages",
+    images="SaveImages", exportimages="SaveImages", disablelogs="DisableLogs", silent="DisableLogs",
     nologs="DisableLogs", disableconsole="DisableLogs", texturequality="TextureQuality", quality="TextureQuality",
     savesounds="SaveSounds", sounds="SaveSounds", exportsounds="SaveSounds",
     saveanimations="SaveAnimations", animations="SaveAnimations", saveanims="SaveAnimations", exportanimations="SaveAnimations",
@@ -147,14 +159,14 @@ local function genPath(root, isModel)
         baseName = gameName or game.Name
     end
     baseName = sanitize(baseName)
-    
+
     if baseName == "unknown" or baseName == "Place" or baseName == "Game" then
         baseName = isModel and "Model" or "Game"
     end
-    
+
     local folder = "oreange_decomp"
     if not isfolder(folder) then makefolder(folder) end
-    
+
     local ext = isModel and ".rbxm" or ".rbxl"
     local p = folder .. "/" .. baseName .. ext
     local n = 0
@@ -476,7 +488,6 @@ local function loadImg(svc, url)
     return nil, lastErr
 end
 
--- NEW: check if every required mesh / image file already exists on disk
 local function assetsMissing(meshes, images, meshDir, texDir, sounds, anims, soundDir, animDir)
     for _, e in meshes do
         if not isfile(meshDir .. "/" .. meshName(e.id)) then return true end
@@ -497,7 +508,6 @@ local function assetsMissing(meshes, images, meshDir, texDir, sounds, anims, sou
     return false
 end
 
--- NEW: build patches pointing at already-extracted files (no re-extraction)
 local function buildExistingPatches(meshes, images, meshDir, texDir, sounds, anims, soundDir, animDir)
     local patches = {}
     for _, e in meshes do
@@ -607,20 +617,23 @@ local function exportAnimations(entries, dir, ussi, state, updateUI)
         local filePath = dir .. "/" .. name
         local serialized
         local ussiOpts = {
-            Binary = true, binary = true, CompressionMode = false,
-            Decompile = false, decompile = false, noscripts = true,
-            IgnoreNotArchivable = true, ignorenonarchivable = true,
-            SavePlayerCharacters = false, savecharacters = false,
-            IsolatePlayers = false, saveplayers = false,
-            SaveNotCreatable = true, savenoncreatable = true,
-            NilInstances = false, nilinstances = false,
-            IgnoreList = {}, ignorelist = {},
-            FilePath = filePath, filepath = filePath,
-            ShowStatus = false, showstatus = false, ReadMe = false,
-            SafeMode = false, safemode = false, SaveMeshes = false, savemeshes = false,
-            scriptcache = false, CompressionLevel = 0,
+            Binary = true,
+            CompressionMode = false,
+            Decompile = false,
+            noscripts = true,
+            IgnoreNotArchivable = true,
+            SavePlayerCharacters = false,
+            IsolatePlayers = false,
+            SaveNotCreatable = true,
+            NilInstances = false,
+            IgnoreList = {},
+            FilePath = filePath,
+            ShowStatus = false,
+            ReadMe = false,
+            SafeMode = false,
+            scriptcache = false,
+            CompressionLevel = 0,
             Callback = function(ser) serialized = ser end,
-            callback = function(ser) serialized = ser end,
             mode = "full",
         }
         local okS = pcall(ussi, clip, ussiOpts)
@@ -836,11 +849,11 @@ local function exportImages(entries, dir, state, updateUI)
     local made = false
     local idx, running = 0, 32
     local quality = state.textureQuality
-    
+
     local function one(entry)
         local url = entry.url
         local img, reason = loadImg(svc, url)
-        
+
         if not img then
             rep.failed += 1
             state.textureLoss += 1
@@ -848,7 +861,7 @@ local function exportImages(entries, dir, state, updateUI)
             rep.reason = rep.reason or reason or "unknown"
             return
         end
-        
+
         local okSz, sz = pcall(function() return img.Size end)
         if not okSz or not sz then
             pcall(img.Destroy, img)
@@ -858,12 +871,12 @@ local function exportImages(entries, dir, state, updateUI)
         local okPx, pixels = pcall(function() return img:ReadPixelsBuffer(Vector2.zero, Vector2.new(w, h)) end)
         pcall(img.Destroy, img)
         if not okPx or not pixels then rep.failed += 1; rep.reason = rep.reason or tostring(pixels); return end
-        
+
         local okScale, scaledPixels, nw, nh = pcall(scaleBuffer, pixels, w, h, quality)
         if okScale and scaledPixels then
             pixels, w, h = scaledPixels, nw, nh
         end
-        
+
         local okE, png = pcall(pngEncode, w, h, pixels)
         if not okE then rep.failed += 1; rep.reason = rep.reason or tostring(png); return end
         local name = imgName(url)
@@ -1124,7 +1137,7 @@ local function makeUI()
     end
 
     local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-    
+
     local function slideIn(lbl, targetY, delay)
         lbl.Position = UDim2.new(0, 500, 0, targetY)
         task.spawn(function()
@@ -1134,7 +1147,7 @@ local function makeUI()
                 TextTransparency = 0
             })
             tween:Play()
-            
+
             task.delay(0.6, function()
                 if lbl and lbl.Parent then
                     lbl.TextTransparency = 0
@@ -1153,12 +1166,12 @@ local function makeUI()
         setUSSI = function(t)
             if ussiLbl and ussiLbl.Parent then ussiLbl.Text = tostring(t) end
         end,
-        set = function(t, color) 
+        set = function(t, color)
             IsLoading = false
-            if statusLbl and statusLbl.Parent then 
-                statusLbl.Text = tostring(t) 
+            if statusLbl and statusLbl.Parent then
+                statusLbl.Text = tostring(t)
                 statusLbl.TextColor3 = color or Color3.fromRGB(255, 255, 255)
-            end 
+            end
         end,
         startLoading = function(t, color)
             LoadingText = t
@@ -1180,14 +1193,14 @@ local function makeUI()
         showWarning = function()
             if warnLbl and warnLbl.Parent then warnLbl.Visible = true end
         end,
-        kill = function() 
+        kill = function()
             local fadeInfo = TweenInfo.new(0.3, Enum.EasingStyle.Linear)
             TweenService:Create(ussiLbl, fadeInfo, {TextTransparency = 1}):Play()
             TweenService:Create(statusLbl, fadeInfo, {TextTransparency = 1}):Play()
             TweenService:Create(lossLbl, fadeInfo, {TextTransparency = 1}):Play()
             TweenService:Create(warnLbl, fadeInfo, {TextTransparency = 1}):Play()
-            task.delay(0.35, function() 
-                pcall(function() gui:Destroy() end) 
+            task.delay(0.35, function()
+                pcall(function() gui:Destroy() end)
             end)
         end,
     }
@@ -1197,7 +1210,7 @@ local function checkExecutor()
     local hasWrite = type(writefile) == "function"
     local hasFolder = type(makefolder) == "function"
     local hasReq = type((getgenv().request or getgenv().http_request or (syn and syn.request) or http.request)) == "function"
-    
+
     if not hasWrite then return false, "missing writefile" end
     if not hasFolder then return false, "missing makefolder" end
     if not hasReq then return false, "missing request" end
@@ -1237,9 +1250,9 @@ local function save(fname, root, options)
 
     upd("loading..", Color3.fromRGB(255, 165, 0))
     task.wait(3)
-    
+
     upd("checking executor...", Color3.fromRGB(255, 255, 255))
-    
+
     local execOk, execErr = checkExecutor()
     if not execOk then
         upd("failed: " .. execErr, Color3.fromRGB(255, 50, 50))
@@ -1261,7 +1274,7 @@ local function save(fname, root, options)
         if string.sub(src, 1, 1) == "<" then error("ussi download returned HTML, check USSI_URL is correct") end
         local chunk, compileErr = loadstring(src, "saveinstance")
         if not chunk then error("could not compile ussi: " .. tostring(compileErr)) end
-        
+
         local env = setmetatable({
             writefile = writefile, readfile = readfile, isfile = isfile, isfolder = isfolder,
             makefolder = makefolder, delfile = delfile or function() end,
@@ -1286,7 +1299,7 @@ local function save(fname, root, options)
             islclosure = islclosure or function() return false end,
             getgenv = function() return getgenv() end,
         }, { __index = getgenv() })
-        
+
         setfenv(chunk, env)
         ussi = chunk()
         if type(ussi) ~= "function" then error("ussi did not return a function") end
@@ -1294,8 +1307,6 @@ local function save(fname, root, options)
         local path = targetPath(vals, root, isPlace)
         local base = path and (string.gsub(path, "%.[^/\\%.]+$", "")) or ("oreange_decomp/Game")
 
-        -- Asset folder: strip the auto-generated " (n)" suffix so repeat runs
-        -- reuse the meshes/textures written by the first run.
         local assetBase = base
         if vals.FilePath == "" then
             assetBase = string.gsub(base, " %(%d+%)$", "")
@@ -1319,8 +1330,6 @@ local function save(fname, root, options)
         local fileAnims = animsAsFiles and anims or nil
         local fileAnimDir = animsAsFiles and animDir or nil
 
-        -- NEW: if the game folder already contains every required asset file,
-        -- skip extraction entirely and go straight to serialization.
         local reuseAssets = false
         if (#meshes > 0 or #images > 0 or #sounds > 0 or (fileAnims and #fileAnims > 0))
             and not assetsMissing(meshes, images, meshDir, texDir, sounds, fileAnims, soundDir, fileAnimDir) then
@@ -1358,7 +1367,7 @@ local function save(fname, root, options)
                     if ui then ui.showWarning() end
                     upd("way to many texutres, folder size will be large", Color3.fromRGB(255, 255, 255))
                 end
-                
+
                 if ui then ui.startLoading("decompiling textures", Color3.fromRGB(255, 255, 255)) end
                 local rep = exportImages(images, texDir, state, function(lossCount)
                     if ui then ui.setLoss(lossCount) end
@@ -1453,22 +1462,30 @@ local function save(fname, root, options)
             saveCount += 1
             local internal = "oreange-save-" .. saveCount .. (isPlace and ".rbxl" or ".rbxm")
             local ussiOpts = {
-                Binary = true, binary = true, CompressionMode = (not vals.DisableCompression) and "zstd" or false,
-                Decompile = false, decompile = false, noscripts = true,
-                IgnoreNotArchivable = vals.IgnoreArchivable, ignorenonarchivable = vals.IgnoreArchivable,
-                SavePlayerCharacters = vals.SavePlayerCharacters, savecharacters = vals.SavePlayerCharacters,
-                IsolatePlayers = vals.SavePlayers, saveplayers = vals.SavePlayers,
-                SaveNotCreatable = vals.SaveNonCreatable, savenoncreatable = vals.SaveNonCreatable,
-                NilInstances = vals.SaveNilInstances, nilinstances = vals.SaveNilInstances,
-                IgnoreList = ignore, ignorelist = ignore,
-                FilePath = internal, filepath = internal,
-                ShowStatus = false, showstatus = false, ReadMe = false,
-                SafeMode = false, safemode = false, SaveMeshes = false, savemeshes = false,
-                scriptcache = false, CompressionLevel = 3, saveplace = isPlace,
+                Binary = true,
+                CompressionMode = (not vals.DisableCompression) and "zstd" or false,
+                Decompile = false,
+                noscripts = true,
+                IgnoreNotArchivable = vals.IgnoreArchivable,
+                SavePlayerCharacters = vals.SavePlayerCharacters,
+                IsolatePlayers = vals.SavePlayers,
+                SaveNotCreatable = vals.SaveNonCreatable,
+                NilInstances = vals.SaveNilInstances,
+                IgnoreList = ignore,
+                FilePath = internal,
+                ShowStatus = false,
+                ReadMe = false,
+                SafeMode = false,
+                scriptcache = false,
+                CompressionLevel = 3,
+                mode = "full",
                 Callback = function(ser) state.serialized = ser end,
-                callback = function(ser) state.serialized = ser end,
             }
-            if isPlace then ussi(ussiOpts) else ussiOpts.mode = "full"; ussi(root, ussiOpts) end
+            if isPlace then
+                ussi(ussiOpts)
+            else
+                ussi(root, ussiOpts)
+            end
         end)
 
         if genv.USSI_statustext then
@@ -1506,8 +1523,8 @@ local function save(fname, root, options)
             error(fname .. " failed: " .. tostring(err), 3)
         end
     else
-        if ui then 
-            ui.setUSSI("oreange decomp finished") 
+        if ui then
+            ui.setUSSI("oreange decomp finished")
             task.delay(3, function() if ui then ui.kill() end end)
         end
     end
